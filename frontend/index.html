@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Library</title>
+</head>
+<body>
+
+<h2>Book Library Management</h2>
+
+<input id="title" placeholder="Title">
+<input id="author" placeholder="Author">
+<input id="year" placeholder="Year">
+<button onclick="addBook()">Add Book</button>
+
+<ul id="list"></ul>
+
+<script>
+const API_URL = "https://YOUR_API_ID.execute-api.YOUR_REGION.amazonaws.com/books";
+
+function addBook() {
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: title.value,
+      author: author.value,
+      year: year.value
+    })
+  }).then(loadBooks);
+}
+
+function loadBooks() {
+  fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+      list.innerHTML = "";
+      data.forEach(b => {
+        list.innerHTML += `
+          <li>${b.title}
+            <button onclick="delBook(${b.id})">Delete</button>
+          </li>`;
+      });
+    });
+}
+
+function delBook(id) {
+  fetch(`${API_URL}/${id}`, { method: "DELETE" })
+    .then(loadBooks);
+}
+
+loadBooks();
+</script>
+
+</body>
+</html>
